@@ -1,26 +1,53 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-navy-50: #eef3fb;
+  --color-navy-100: #d7e2f4;
+  --color-navy-200: #aec3e6;
+  --color-navy-300: #7f9fd3;
+  --color-navy-400: #4f78bb;
+  --color-navy-500: #2f5a9e;
+  --color-navy-600: #1f4580;
+  --color-navy-700: #173563;
+  --color-navy-800: #0f284c;
+  --color-navy-900: #0b2545;
+  --color-navy-950: #061427;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-slate-100 text-slate-900 dark:bg-navy-950 dark:text-slate-100;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-400;
+  }
+  .btn-primary { @apply bg-navy-800 text-white hover:bg-navy-700 dark:bg-navy-500 dark:hover:bg-navy-400; }
+  .btn-secondary { @apply border-slate-300 bg-white text-slate-800 hover:bg-slate-50 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-100 dark:hover:bg-navy-800; }
+  .btn-ghost { @apply text-slate-700 hover:bg-slate-200/70 dark:text-slate-200 dark:hover:bg-navy-800; }
+  .btn-danger { @apply bg-red-600 text-white hover:bg-red-700; }
+  .btn-success { @apply bg-emerald-600 text-white hover:bg-emerald-700; }
+  .btn-sm { @apply px-2 py-1 text-xs; }
+
+  .input {
+    @apply block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-navy-500 focus:ring-2 focus:ring-navy-200 focus:outline-none disabled:bg-slate-100 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-100 dark:focus:ring-navy-700;
+  }
+  .label { @apply mb-1 block text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-300; }
+  .card { @apply rounded-lg border border-slate-200 bg-white shadow-sm dark:border-navy-800 dark:bg-navy-900; }
+  .card-h { @apply flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-navy-800; }
+  .card-t { @apply text-sm font-semibold text-slate-800 dark:text-slate-100; }
+  .muted { @apply text-slate-500 dark:text-slate-400; }
+  .pill { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
+
+  .tbl { @apply w-full text-sm; }
+  .tbl th { @apply border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold tracking-wide text-slate-600 uppercase dark:border-navy-800 dark:bg-navy-950 dark:text-slate-300; }
+  .tbl td { @apply border-b border-slate-100 px-3 py-2 align-top dark:border-navy-800; }
+  .tbl tbody tr:hover { @apply bg-slate-50 dark:bg-navy-800/50; }
+  .link { @apply font-medium text-navy-600 hover:underline dark:text-navy-300; }
 }

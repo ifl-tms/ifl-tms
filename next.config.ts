@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every screen shows live operational data, so pages render on each request.
+  experimental: {
+    serverActions: { bodySizeLimit: "20mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

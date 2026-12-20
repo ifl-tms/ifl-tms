@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IFL-TMS – Intelligent Transportation Management System
 
-## Getting Started
+Cloud TMS for **I FREIGHT LOGISTICS LTD** (10335 Hwy 50, Vaughan, ON · 905-769-2003 · ifreightlog@gmail.com).
+Intermodal container dispatch first (≈95% of the business), trailers second.
 
-First, run the development server:
+Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4 and Supabase (PostgreSQL, Auth, Storage, Realtime).
+
+## What works today (Phase 1 + first part of Phase 2)
+
+- **Logins, roles and permissions** – 14 roles (owner, administrator, dispatch manager, dispatcher, brokerage manager, accountant, payroll, safety, fleet, yard, mechanic, driver, customer, carrier). The owner edits what every role can do. Enforced in the database with row-level security, not just the screens.
+- **Dispatch board** – 14 tabs (CN/CPKC upcoming imports, available, export, to dispatch … ready for accounting, cancelled/on hold), spreadsheet editing with keyboard navigation, sort, per-column filters, search, customer filter, bulk updates, saved views, shared default layout, add/rename/reorder/resize/hide columns and owner-defined custom columns, CSV and Excel export of exactly what's on screen, live updates when anyone changes an order.
+- **Orders** – create, edit, duplicate, cancel/hold (reason required), status workflow with full history, documents (BOL, POD, EIR…) in private storage, additional charges with evidence and approval.
+- **Business rules in the database** – no duplicate open containers, customer references or carrier confirmations; no truck/chassis/driver on two moving loads; expired licence, registration or inspection, or equipment in repair blocks dispatch; chassis size must fit the container; waiting time and waiting charges calculated from the customer's free time and hourly rate (pending approval); completing a load sends it to accounting as *Ready to invoice*; invoiced loads are locked; every change is written to an append-only audit log.
+- **Customers** – billing, mandatory dispatch + accounting emails, Net 7/15/20/30 or custom terms, credit limit and approval, exposure, credit warnings before booking, contacts, lane rates, documents.
+- **Drivers, fleet & equipment, terminals & locations, charge approvals, notifications, global search, audit log, company & automation settings, user invitations.**
+
+## Setup
+
+1. Supabase project `ifl-tms` (Canada Central) already has the schema (`supabase/migrations`, applied in order).
+2. Copy `.env.example` to `.env.local` and fill in the values (Project Settings → API in Supabase).
+3. `npm install`, then `npm run dev`.
+4. Open the app: the first visit offers **Create the owner account**. After that, invite everyone from Settings → Users.
+5. In Supabase → Authentication → Providers, turn off **Allow new users to sign up** once the owner exists.
+
+## Tests
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test          # unit tests + database rule/security tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The database tests need a local PostgreSQL (see `tests/db/helpers.ts`; set `TEST_PG_ADMIN_URL`). They load
+`supabase/local/00_supabase_shim.sql` (local only) and every migration into a scratch database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See `docs/PROGRESS.md` for the phase-by-phase status.
