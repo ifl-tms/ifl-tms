@@ -1,5 +1,6 @@
 "use server";
 
+import { siteUrl } from "@/lib/site-url";
 import { redirect } from "next/navigation";
 import { userClient } from "@/lib/supabase/server";
 
@@ -22,7 +23,7 @@ export async function sendReset(_: string | null, fd: FormData): Promise<string 
   const sb = await userClient();
   const email = String(fd.get("email") ?? "").trim();
   if (!email) return "Enter your email first.";
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const origin = await siteUrl();
   await sb.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/confirm?next=/account` });
   return "If that email has an account, a reset link is on its way.";
 }
@@ -43,7 +44,7 @@ export async function createOwner(_: string | null, fd: FormData): Promise<strin
   const full_name = String(fd.get("full_name") ?? "").trim();
   if (!full_name) return "Enter your name.";
   if (password.length < 10) return "Use a password of at least 10 characters.";
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const origin = await siteUrl();
   const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name }, emailRedirectTo: `${origin}/auth/confirm?next=/` } });
   if (error) return error.message;
   if (!data.session) return "Check your email and click the confirmation link, then sign in.";

@@ -1,5 +1,6 @@
 "use server";
 
+import { siteUrl } from "@/lib/site-url";
 import { revalidatePath } from "next/cache";
 import { getSession, serviceClient } from "@/lib/supabase/server";
 import { friendlyDbError } from "@/lib/orders";
@@ -49,7 +50,7 @@ export async function inviteUser(_: FormState, fd: FormData): Promise<FormState>
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Enter a valid email." };
   if (role_id === "owner" && s.profile.role_id !== "owner") return { error: "Only the owner can create another owner." };
   const admin = serviceClient();
-  const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  const origin = await siteUrl();
   const { data, error } = await admin.auth.admin.inviteUserByEmail(email, { data: { full_name }, redirectTo: `${origin}/auth/confirm?next=/account` });
   if (error) return { error: error.message };
   // The new profile is created as "pending" by the database; set the chosen role as the inviting user (RLS + guards apply).
