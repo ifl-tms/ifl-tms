@@ -22,6 +22,29 @@ Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4 and Supabase (Pos
 4. Open the app: the first visit offers **Create the owner account**. After that, invite everyone from Settings → Users.
 5. In Supabase → Authentication → Providers, turn off **Allow new users to sign up** once the owner exists.
 
+## Hosting on Cloudflare Workers (free plan)
+
+The app runs on Cloudflare Workers through the OpenNext adapter (`@opennextjs/cloudflare`, config in `wrangler.jsonc`
+and `open-next.config.ts`). Supabase stays the database, sign-in and file store.
+
+- `npm run preview` builds the Worker and runs it locally in the Workers runtime (http://localhost:8787).
+- `npm run deploy` builds and deploys with Wrangler (needs `wrangler login`).
+- Cloudflare dashboard → Workers & Pages → Create → Import a repository → `ifl-tms/ifl-tms`:
+  - Build command: `npx opennextjs-cloudflare build`
+  - Deploy command: `npx wrangler deploy`
+- Runtime variables (Worker → Settings → Variables and Secrets):
+  - `SUPABASE_SERVICE_ROLE_KEY` (Secret) for user invites
+  - `SITE_URL`, the public address used in invite and password-reset emails
+  - `ANTHROPIC_API_KEY` (Secret) for AI reading of carrier confirmations (optional)
+- `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` are committed in `.env.production`. They are public by
+  design, and Next.js needs them at build time.
+- Supabase → Authentication → URL Configuration: Site URL = the Worker address; add `https://<address>/auth/confirm`
+  to the redirect URLs.
+- Scheduled alerts (invoice escalation, reminders, last free day, expiries) run inside Supabase via `pg_cron`,
+  independent of hosting.
+- Free plan limits: 100,000 requests/day and 10 ms CPU per request. If pages fail with "exceeded CPU", upgrade to
+  Workers Paid (US$5/month); no code change is needed.
+
 ## Tests
 
 ```bash

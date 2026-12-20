@@ -3,7 +3,7 @@ import type { Client } from "pg";
 import { asUser, asUserCommit, freshDb, makeUser } from "./helpers";
 
 let db: Client;
-let owner: string, dispatcher: string, accountant: string, customerUser: string;
+let dispatcher: string, accountant: string, customerUser: string;
 let custA: string, custB: string;
 
 const one = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).rows[0];
@@ -16,7 +16,7 @@ async function completedOrder(customer: string, rate = 500, fsc = 10, container:
 
 beforeAll(async () => {
   db = await freshDb("ifl_vitest_p2");
-  owner = await makeUser(db, "owner@ifl.test");
+  await makeUser(db, "owner@ifl.test"); // first user becomes owner
   dispatcher = await makeUser(db, "dispatch@ifl.test", "dispatcher");
   accountant = await makeUser(db, "acct@ifl.test", "accountant");
   customerUser = await makeUser(db, "cust@ifl.test", "customer");
