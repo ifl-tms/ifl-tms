@@ -19,6 +19,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     { href: "/customers", label: "Customers", icon: "building", show: s.can("customers.view") },
     { href: "/drivers", label: "Drivers", icon: "users", show: s.can("drivers.view") },
     { href: "/fleet", label: "Fleet & equipment", icon: "truck", show: s.can("fleet.view") },
+    { href: "/fleet/map", label: "Truck map", icon: "pin", show: s.can("fleet.view") },
     { href: "/locations", label: "Terminals & locations", icon: "pin", show: s.can("dispatch.view") },
     { href: "/charges", label: "Charge approvals", icon: "shield", show: s.can("charges.approve") },
     { href: "/settings", label: "Settings", icon: "settings", show: s.can("settings.manage") || s.can("users.manage") || s.can("roles.manage") },

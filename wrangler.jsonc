@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ifl-tms",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
@@ -14,5 +14,7 @@
       "service": "ifl-tms"
     }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Truck positions from Samsara every 5 minutes (does nothing until SAMSARA_API_TOKEN is set).
+  "triggers": { "crons": ["*/5 * * * *"] }
 }

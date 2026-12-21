@@ -45,14 +45,14 @@ export function ImportForm() {
   const [state, action, pending] = useActionState<RailState, FormData>(importRailCsv, null);
   return (
     <form action={action} className="card space-y-3 p-4">
-      <h2 className="font-semibold">Import a CSV from CN or CPKC</h2>
+      <h2 className="font-semibold">Import a CSV or EDI file from CN or CPKC</h2>
       <p className="muted text-sm">
         Export the shipment or equipment tracing report as CSV from the railway&apos;s customer portal. The file needs a container column and an event date column;
-        status, location, ETA, last free day and hold columns are used when present. Repeated events are skipped.
+        status, location, ETA, last free day and hold columns are used when present. EDI 322 and 315 files (starting with ISA) are read too. Repeated events are skipped.
       </p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="block"><span className="label">Railway</span><select name="rail_company" className="input"><option value="">Read from file</option><option>CN</option><option>CPKC</option></select></label>
-        <label className="block"><span className="label">CSV file *</span><input type="file" name="file" accept=".csv,text/csv" required className="block text-sm" /></label>
+        <label className="block"><span className="label">CSV or EDI file *</span><input type="file" name="file" accept=".csv,text/csv,.edi,.x12,.txt,.dat" required className="block text-sm" /></label>
         <button className="btn btn-primary" disabled={pending}>{pending ? "Importing…" : "Import"}</button>
       </div>
       <Result state={state} />

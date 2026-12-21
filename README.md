@@ -12,8 +12,9 @@ Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4 and Supabase (Pos
 - **Orders** – create, edit, duplicate, cancel/hold (reason required), status workflow with full history, documents (BOL, POD, EIR…) in private storage, additional charges with evidence and approval.
 - **Business rules in the database** – no duplicate open containers, customer references or carrier confirmations; no truck/chassis/driver on two moving loads; expired licence, registration or inspection, or equipment in repair blocks dispatch; chassis size must fit the container; waiting time and waiting charges calculated from the customer's free time and hourly rate (pending approval); completing a load sends it to accounting as *Ready to invoice*; invoiced loads are locked; every change is written to an append-only audit log.
 - **Customers** – billing, mandatory dispatch + accounting emails, Net 7/15/20/30 or custom terms, credit limit and approval, exposure, credit warnings before booking, contacts, lane rates, documents.
-- **Rail tracking** – CN/CPKC events by hand or CSV import from the railway portals (no live railway connection, no
-  logging in to railway sites), auto-match to the open load by container, *Upcoming → Available* on availability,
+- **Rail tracking** – CN/CPKC events by hand, CSV or EDI 322/315 file upload, or automatically through the inbound EDI
+  address `POST /api/rail/edi` (Bearer `RAIL_EDI_TOKEN`) once the railway or an EDI provider sends to it. No logging in
+  to railway sites. Rail status column on the dispatch board, auto-match to the open load by container, *Upcoming → Available* on availability,
   holds and last free day on the load, alerts for availability, holds and LFD today/tomorrow.
 - **Load requests (AI intake)** – paste an email or upload a carrier/rate confirmation PDF; Claude proposes the order
   fields with confidence, every value is checked against the source text, duplicates are flagged, and a person creates
@@ -21,6 +22,9 @@ Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4 and Supabase (Pos
 - **Accounting** – Ready to invoice queue, draft invoices from one customer's loads (base, fuel, approved charges),
   tax chosen per invoice (never automatic), printable invoice / PDF, mark sent, payments and reversals, void, AR aging,
   24-hour not-invoiced escalation, reminders 2 days before due and past-due alerts.
+- **Samsara truck tracking** – every 5 minutes (Cloudflare cron → `/api/cron/telematics`): live positions on the truck
+  map (`/fleet/map`, OpenStreetMap) and the dispatch board's Truck location column, odometer and engine hours on trucks.
+  Needs `SAMSARA_API_TOKEN`. Settings → Connections shows what is connected.
 - **Drivers, fleet & equipment, terminals & locations, charge approvals, notifications, global search, audit log, company & automation settings, user invitations.**
 
 ## Setup
@@ -45,6 +49,11 @@ and `open-next.config.ts`). Supabase stays the database, sign-in and file store.
   - `SUPABASE_SERVICE_ROLE_KEY` (Secret) for user invites
   - `SITE_URL`, the public address used in invite and password-reset emails
   - `ANTHROPIC_API_KEY` (Secret) for AI reading of carrier confirmations (optional)
+  - `SAMSARA_API_TOKEN` (Secret) for truck tracking (optional, read-only Samsara token)
+  - `RAIL_EDI_TOKEN` (Secret, 24+ random characters) to turn on the inbound rail EDI address (optional)
+  - `CRON_SECRET` (Secret, optional) for the internal cron call; the service-role key is used when it isn't set
+- `worker.ts` wraps the OpenNext worker and adds the `scheduled` handler for the 5-minute Samsara sync
+  (`triggers.crons` in `wrangler.jsonc`). It does nothing until `SAMSARA_API_TOKEN` is set.
 - `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` are committed in `.env.production`. They are public by
   design, and Next.js needs them at build time.
 - Supabase → Authentication → URL Configuration: Site URL = the Worker address; add `https://<address>/auth/confirm`

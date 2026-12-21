@@ -192,3 +192,21 @@ describe("scheduled checks", () => {
     await expect(asUser(db, dispatcher, () => db.query("select run_scheduled_checks()"))).rejects.toThrow(/permission/);
   });
 });
+
+describe("integrations", () => {
+  it("lets dispatch read truck positions but only the server write them", async () => {
+    const t = await one(`insert into equipment (type, unit_number, samsara_vehicle_id) values ('truck','T-900','sv-900') returning id`);
+    await db.query(`insert into vehicle_locations (samsara_vehicle_id, equipment_id, latitude, longitude, located_at) values ('sv-900',$1,43.8,-79.5, now())`, [t.id]);
+    const seen = await asUser(db, dispatcher, () => db.query("select count(*)::int n from vehicle_locations"));
+    expect(seen.rows[0].n).toBe(1);
+    await expect(asUser(db, dispatcher, () => db.query(`update vehicle_locations set latitude = 0`))).rejects.toThrow(/permission denied/);
+    const cust = await asUser(db, customerUser, () => db.query("select count(*)::int n from vehicle_locations"));
+    expect(cust.rows[0].n).toBe(0);
+  });
+
+  it("records the channel of a rail import", async () => {
+    const b = await asUserCommit(db, dispatcher, () => db.query(`insert into rail_import_batches (file_name, channel) values ('x.edi','edi_upload') returning channel`));
+    expect(b.rows[0].channel).toBe("edi_upload");
+    await expect(db.query(`insert into rail_import_batches (file_name, channel) values ('x','ftp')`)).rejects.toThrow(/check/);
+  });
+});

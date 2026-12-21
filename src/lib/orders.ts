@@ -1,5 +1,6 @@
 // Order model shared by the dispatch board, order pages and exports.
 import { fmtDate, fmtDateTime, minutesToHM, titleCase } from "@/lib/format";
+import { RAIL_EVENT_LABEL, type RailEvent } from "@/lib/rail";
 
 export const ORDER_STATUSES = [
   "upcoming", "available", "to_dispatch", "assigned", "in_transit", "at_terminal", "at_customer",
@@ -81,7 +82,8 @@ export function tabById(id: string | undefined) {
 // ---------------------------------------------------------------------------
 // Rows as returned by ORDER_SELECT
 // ---------------------------------------------------------------------------
-type Ref = { id: string; name?: string; unit_number?: string; first_name?: string; last_name?: string; legal_name?: string; full_name?: string } | null;
+export type TruckFix = { location_text: string | null; latitude: number; longitude: number; speed_kmh: number | null; located_at: string } | null;
+type Ref = { id: string; name?: string; unit_number?: string; first_name?: string; last_name?: string; legal_name?: string; full_name?: string; fix?: TruckFix } | null;
 
 export type OrderRow = {
   id: string;
@@ -92,6 +94,10 @@ export type OrderRow = {
   carrier_confirmation_number: string | null;
   load_type: string;
   rail_company: string | null;
+  rail_status: string | null;
+  rail_location: string | null;
+  rail_updated_at: string | null;
+  rail_hold_reason: string | null;
   container_number: string | null;
   container_size: string | null;
   container_type: string | null;
@@ -152,7 +158,7 @@ export type OrderRow = {
 export const ORDER_SELECT = `*,
   customer:customers!orders_customer_id_fkey(id,legal_name),
   driver:drivers!orders_driver_id_fkey(id,first_name,last_name),
-  truck:equipment!orders_truck_id_fkey(id,unit_number),
+  truck:equipment!orders_truck_id_fkey(id,unit_number,fix:vehicle_locations(location_text,latitude,longitude,speed_kmh,located_at)),
   chassis:equipment!orders_chassis_id_fkey(id,unit_number),
   trailer:equipment!orders_trailer_id_fkey(id,unit_number),
   pickup:locations!orders_pickup_location_id_fkey(id,name),
@@ -178,6 +184,13 @@ export type ColumnDef = {
   get: (o: OrderRow) => string;
 };
 
+/** "Brampton, ON · 2026-12-21 14:05" style text for a truck's last Samsara position. */
+export function truckFixText(f: TruckFix | undefined): string {
+  if (!f) return "";
+  const where = f.location_text || `${Number(f.latitude).toFixed(4)}, ${Number(f.longitude).toFixed(4)}`;
+  return `${where} · ${fmtDateTime(f.located_at)}${f.speed_kmh && f.speed_kmh > 3 ? ` · ${Math.round(f.speed_kmh)} km/h` : ""}`;
+}
+
 const driverName = (r: Ref) => (r ? `${r.first_name ?? ""} ${r.last_name ?? ""}`.trim() : "");
 const num = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v));
 const m2 = (v: number | null | undefined) => (v === null || v === undefined ? "" : Number(v).toFixed(2));
@@ -190,12 +203,15 @@ export const COLUMNS: ColumnDef[] = [
   { key: "load_type", label: "Load type", width: 92, type: "enum", options: LOAD_TYPES, field: "load_type", get: (o) => titleCase(o.load_type) },
   { key: "rail_company", label: "Rail", width: 70, type: "enum", options: RAIL_COMPANIES, field: "rail_company", get: (o) => o.rail_company ?? "" },
   { key: "container_number", label: "Container #", width: 120, type: "upper", field: "container_number", get: (o) => o.container_number ?? "" },
+  { key: "rail_status", label: "Rail status", width: 160, type: "readonly",
+    get: (o) => (o.rail_status ? [RAIL_EVENT_LABEL[o.rail_status as RailEvent] ?? titleCase(o.rail_status), o.rail_hold_reason, o.rail_location].filter(Boolean).join(" · ") : "") },
   { key: "container_size", label: "Size", width: 56, type: "enum", options: CONTAINER_SIZES, field: "container_size", get: (o) => (o.container_size ? `${o.container_size}'` : "") },
   { key: "pickup_number", label: "Pickup #", width: 110, type: "text", field: "pickup_number", get: (o) => o.pickup_number ?? "" },
   { key: "booking_number", label: "Booking #", width: 110, type: "text", field: "booking_number", get: (o) => o.booking_number ?? "" },
   { key: "seal_number", label: "Seal #", width: 100, type: "text", field: "seal_number", get: (o) => o.seal_number ?? "" },
   { key: "chassis", label: "Chassis #", width: 96, type: "ref", ref: "chassis", field: "chassis_id", get: (o) => o.chassis?.unit_number ?? "" },
   { key: "truck", label: "Truck #", width: 84, type: "ref", ref: "truck", field: "truck_id", get: (o) => o.truck?.unit_number ?? "" },
+  { key: "truck_location", label: "Truck location", width: 200, type: "readonly", get: (o) => truckFixText(o.truck?.fix) },
   { key: "trailer", label: "Trailer #", width: 90, type: "ref", ref: "trailer", field: "trailer_id", get: (o) => o.trailer?.unit_number ?? "" },
   { key: "driver", label: "Driver", width: 140, type: "ref", ref: "driver", field: "driver_id", get: (o) => driverName(o.driver) },
   { key: "pickup", label: "Pickup location", width: 170, type: "ref", ref: "location", field: "pickup_location_id", get: (o) => o.pickup?.name ?? "" },

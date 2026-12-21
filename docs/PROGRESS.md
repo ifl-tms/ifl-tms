@@ -12,13 +12,13 @@ Last updated: 2026-12-21
 | 6 | Payroll, fuel, QuickBooks | Not started |
 | 7 | Safety, fleet maintenance, compliance | Partly (expiry blocks on dispatch, driver/equipment files) |
 | 8 | Owner portal, AI assistant, automation centre | Partly (live operations dashboard, alerts) |
-| 9 | External integrations, end-to-end testing | Not started |
+| 9 | External integrations, end-to-end testing | Samsara truck tracking ✅, rail EDI upload + inbound address ✅ (waiting for tokens and railway EDI setup); CN API waits for CN access |
 | 10 | Production deployment, security review, backups, docs | Cloudflare Workers setup ✅ (waiting for the owner to connect the repo) |
 
 ## Database (Supabase project `ifl-tms`, ref xfaxmppstazeaetqcrff)
 
 Migrations applied: `core`, `dispatch_tables`, `dispatch_rules`, `dispatch_security`, `app_functions`, `hardening`, `first_owner_setup`,
-`rail_tracking`, `intake`, `invoicing`, `scheduled_checks`. `pg_cron` runs `run_scheduled_checks()` every 15 minutes.
+`rail_tracking`, `intake`, `invoicing`, `scheduled_checks`, `integrations`. `pg_cron` runs `run_scheduled_checks()` every 15 minutes.
 Supabase security advisor: search-path and anonymous-access warnings fixed. Remaining notices are intended
 (signed-in users call `my_permissions`, `customer_exposure`, `create_invoice` and `run_scheduled_checks`, which check
 permissions inside; `setup_needed` only says whether an owner exists).
@@ -36,7 +36,9 @@ permissions inside; `setup_needed` only says whether an owner exists).
   locks and voiding, customer-portal isolation, AR aging, 24-hour escalation (once) and last-free-day alerts.
 - 9 Phase 2 unit tests: AI extraction checks against the source text, check digit, enum/date validation, rail CSV
   parsing, status classification and Toronto date parsing.
-- Total 59 tests pass. Type-check, lint, Next.js build and Cloudflare (OpenNext) build pass; the Worker ran in the
+- 5 integration unit tests (EDI 322/315 parsing, time zones, Samsara vehicle matching) and 2 database tests
+  (truck positions readable but not writable by staff, hidden from customers; rail import channel).
+- Total 66 tests pass. Type-check, lint, Next.js build and Cloudflare (OpenNext) build pass; the Worker ran in the
   local Workers runtime (sign-in redirect and login page).
 
 ## Open items / needs the owner
@@ -44,7 +46,9 @@ permissions inside; `setup_needed` only says whether an owner exists).
 - Cloudflare: import `ifl-tms/ifl-tms` in Workers & Pages and set `SITE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (see README).
 - `SUPABASE_SERVICE_ROLE_KEY` must be set on the server to invite users by email.
 - Live end-to-end test: this build environment can't reach supabase.co, so the first live test happens on the deployed preview.
-- Rail tracking: live CN/CPKC feeds need authorized API/EDI access from the railways; manual entry and CSV import work now.
+- Rail tracking: set `RAIL_EDI_TOKEN`, then ask CN and CPKC (or an EDI provider) to send 322 status to `/api/rail/edi`.
+  CN's customer API needs CN to grant access. Manual entry, CSV and EDI file upload work now.
+- Samsara: set `SAMSARA_API_TOKEN` (read-only) in Cloudflare; trucks match by VIN or unit number = Samsara vehicle name.
 - AI reading of load requests needs `ANTHROPIC_API_KEY` (paid Claude API usage). Without it requests queue for manual entry.
   Reading the company mailbox automatically needs Gmail/Outlook access, not built yet.
 - Invoices are printed / saved as PDF and emailed from the company mailbox; sending from IFL-TMS needs an email service.

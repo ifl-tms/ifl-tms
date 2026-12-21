@@ -11,6 +11,7 @@ export default async function SettingsPage() {
     s.can("roles.manage") && { href: "/settings/roles", t: "Roles & permissions", d: "Choose exactly what each role can see and do." },
     s.can("settings.manage") && { href: "/settings/charges", t: "Charge types", d: "Accessorial charges, default rates, taxability and approval rules." },
     s.can("settings.manage") && { href: "/settings/company", t: "Company & automation", d: "Company details, terminal free time, waiting increments, driver update interval, invoice escalation." },
+    s.can("settings.manage") && { href: "/settings/connections", t: "Connections", d: "Samsara truck tracking, CN / CPKC rail EDI and APIs, AI email reading: what is connected and what is still needed." },
   ].filter(Boolean) as { href: string; t: string; d: string }[];
   return (
     <div className="mx-auto max-w-4xl">
