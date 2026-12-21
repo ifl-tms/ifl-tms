@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { LiveDriverUpdates } from "./driver-updates";
 import { notFound } from "next/navigation";
 import { requirePerm } from "@/lib/supabase/server";
-import { ORDER_SELECT, STATUS_LABEL, STATUS_TONE, type OrderRow, type OrderStatus } from "@/lib/orders";
+import { DRIVER_STEP_LABEL, ORDER_SELECT, STATUS_LABEL, STATUS_TONE, type OrderRow, type OrderStatus } from "@/lib/orders";
 import { fmtDate, fmtDateTime, minutesToHM, money, titleCase, daysUntil } from "@/lib/format";
 import { KV, Notice, PageHeader, Empty } from "@/components/ui";
 import { UploadForm } from "@/components/upload-form";
@@ -25,6 +26,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
     s.sb.from("documents").select("id,doc_type,file_name,created_at,size_bytes").eq("order_id", id).order("created_at", { ascending: false }),
     s.sb.from("charge_types").select("code,name,unit,default_rate").eq("active", true).order("sort_order"),
   ]);
+  const { data: driverUpdates } = await s.sb.from("driver_status_updates").select("id,step,detail,note,eta,latitude,longitude,recorded_at").eq("order_id", id).order("recorded_at", { ascending: false }).limit(50);
   if (!data) notFound();
   const o = data as OrderRow;
   const lfd = daysUntil(o.last_free_day);
@@ -145,6 +147,30 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/or
               <StatusControl id={o.id} version={o.version} status={o.status as OrderStatus} />
             </section>
           )}
+          <section className="card">
+            <LiveDriverUpdates orderId={o.id} />
+            <div className="card-h flex items-center justify-between">
+              <h2 className="card-t">Driver app</h2>
+              {o.driver_id && <Link className="btn btn-sm btn-secondary" href={`/messages?driver=${o.driver_id}`}>Message driver</Link>}
+            </div>
+            <div className="p-4 text-sm">
+              {o.driver_step ? (
+                <p className="mb-2"><b>{DRIVER_STEP_LABEL[o.driver_step] ?? o.driver_step}</b>{o.waiting_reason ? ` · ${o.waiting_reason.replace(/_/g, " ")}` : ""}
+                  {o.driver_eta ? ` · ETA ${fmtDateTime(o.driver_eta)}` : ""}<br /><span className="muted text-xs">Last update {fmtDateTime(o.last_driver_update_at)}</span></p>
+              ) : <p className="muted mb-2">{o.driver_id ? "Driver hasn't accepted the load in the app yet." : "No driver assigned."}</p>}
+              {!!driverUpdates?.length && (
+                <ol className="space-y-1 text-xs">
+                  {driverUpdates.map((u) => (
+                    <li key={u.id}>
+                      <span className="muted">{fmtDateTime(u.recorded_at).slice(5)}</span> {DRIVER_STEP_LABEL[u.step] ?? u.step}
+                      {u.detail ? ` · ${u.detail.replace(/_/g, " ")}` : ""}{u.eta ? ` · ETA ${fmtDateTime(u.eta).slice(11)}` : ""}{u.note ? ` · “${u.note}”` : ""}
+                      {u.latitude !== null && u.longitude !== null && <> · <a className="link" href={`https://www.openstreetmap.org/?mlat=${u.latitude}&mlon=${u.longitude}#map=16/${u.latitude}/${u.longitude}`} target="_blank" rel="noreferrer">map</a></>}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </section>
           <section className="card p-4">
             <h2 className="card-t mb-3">Billing</h2>
             <KV items={[["Invoice status", titleCase(o.invoice_status)], ["Completed", fmtDateTime(o.completed_at)], ...(canRates ? [["Total", money(o.total_revenue, o.currency)] as [string, string]] : [])]} />

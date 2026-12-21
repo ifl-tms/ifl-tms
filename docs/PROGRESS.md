@@ -6,7 +6,7 @@ Last updated: 2026-12-21
 |---|---|---|
 | 1 | Database, authentication, roles & permissions, application layout | **Done** |
 | 2 | Customers ✅, dispatch ✅, rail tracking ✅ (manual + CSV), AI order intake ✅ (paste/PDF; mailbox not connected) | **Done** |
-| 3 | Driver app, messaging, document scanning | Not started |
+| 3 | Driver app, messaging, document scanning | **Done** as a mobile web app (EN/PA, installable, offline queue). Native App Store / Play Store builds (Expo) ⏳ need Apple and Google developer accounts |
 | 4 | Accounting, invoicing, AR/AP | Invoicing, payments, AR aging, 24 h escalation and due-date reminders ✅; AP, GL, QuickBooks, emailing invoices ⏳ |
 | 5 | Brokerage, outside container storage | Not started |
 | 6 | Payroll, fuel, QuickBooks | Not started |
@@ -18,7 +18,7 @@ Last updated: 2026-12-21
 ## Database (Supabase project `ifl-tms`, ref xfaxmppstazeaetqcrff)
 
 Migrations applied: `core`, `dispatch_tables`, `dispatch_rules`, `dispatch_security`, `app_functions`, `hardening`, `first_owner_setup`,
-`rail_tracking`, `intake`, `invoicing`, `scheduled_checks`, `integrations`. `pg_cron` runs `run_scheduled_checks()` every 15 minutes.
+`rail_tracking`, `intake`, `invoicing`, `scheduled_checks`, `integrations`, `driver_app`, `driver_app_search_path`. `pg_cron` also runs `run_driver_checks()` every 5 minutes (missed 30-minute updates). `pg_cron` runs `run_scheduled_checks()` every 15 minutes.
 Supabase security advisor: search-path and anonymous-access warnings fixed. Remaining notices are intended
 (signed-in users call `my_permissions`, `customer_exposure`, `create_invoice` and `run_scheduled_checks`, which check
 permissions inside; `setup_needed` only says whether an owner exists).
@@ -38,7 +38,11 @@ permissions inside; `setup_needed` only says whether an owner exists).
   parsing, status classification and Toronto date parsing.
 - 5 integration unit tests (EDI 322/315 parsing, time zones, Samsara vehicle matching) and 2 database tests
   (truck positions readable but not writable by staff, hidden from customers; rail import channel).
-- Total 66 tests pass. Type-check, lint, Next.js build and Cloudflare (OpenNext) build pass; the Worker ran in the
+- 7 Phase 3 database tests: full 14-step run to accounting, domestic loads finishing at delivery, mismatch reports
+  instead of overwrites, paperwork required before delivery/return, other drivers and staff refused, reassignment reset,
+  missed-update alerts (once per slot, cleared by the next update), messaging isolation and one-way read receipts,
+  drivers filing their own receipts. 3 unit tests: step rules, English/Punjabi coverage, auto-crop.
+- Total 76 tests pass. Type-check, lint, Next.js build and Cloudflare (OpenNext) build pass; the Worker ran in the
   local Workers runtime (sign-in redirect and login page).
 
 ## Open items / needs the owner
@@ -55,6 +59,5 @@ permissions inside; `setup_needed` only says whether an owner exists).
 
 ## Next up
 
-1. Phase 3: driver mobile app (English + Punjabi), 14-step load workflow, 30-minute waiting updates, document scanning.
-2. Accounting follow-ups: AP and carrier bills, GL export, QuickBooks Online sync, invoice emailing.
-3. Brokerage and outside container storage (Phase 5).
+1. Phase 4: AP and carrier bills, GL and chart of accounts, invoice emailing (needs an email service), QuickBooks Online.
+2. Brokerage and outside container storage (Phase 5).

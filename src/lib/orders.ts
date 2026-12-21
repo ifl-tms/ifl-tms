@@ -98,6 +98,11 @@ export type OrderRow = {
   rail_location: string | null;
   rail_updated_at: string | null;
   rail_hold_reason: string | null;
+  driver_step: string | null;
+  driver_step_at: string | null;
+  driver_eta: string | null;
+  waiting_reason: string | null;
+  last_driver_update_at: string | null;
   container_number: string | null;
   container_size: string | null;
   container_type: string | null;
@@ -191,6 +196,13 @@ export function truckFixText(f: TruckFix | undefined): string {
   return `${where} · ${fmtDateTime(f.located_at)}${f.speed_kmh && f.speed_kmh > 3 ? ` · ${Math.round(f.speed_kmh)} km/h` : ""}`;
 }
 
+/** English labels for the driver app steps, for dispatch screens. */
+export const DRIVER_STEP_LABEL: Record<string, string> = {
+  accepted: "1 Accepted", leaving_for_pickup: "2 Leaving for pickup", arrived_pickup: "3 Arrived pickup", checked_in_pickup: "4 Checked in",
+  waiting_pickup: "5 Waiting at pickup", loaded: "7 Loaded", leaving_for_delivery: "8 Leaving for delivery", arrived_delivery: "9 Arrived delivery",
+  unloading: "10 Unloading", delivered: "11 Delivered", leaving_for_empty_return: "12 Leaving for empty return", empty_returned: "13 Empty returned", completed: "14 Completed",
+};
+
 const driverName = (r: Ref) => (r ? `${r.first_name ?? ""} ${r.last_name ?? ""}`.trim() : "");
 const num = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(v));
 const m2 = (v: number | null | undefined) => (v === null || v === undefined ? "" : Number(v).toFixed(2));
@@ -235,6 +247,8 @@ export const COLUMNS: ColumnDef[] = [
   { key: "additional_charges", label: "Add'l charges", width: 100, type: "readonly", rates: true, get: (o) => m2(o.additional_charges) + (o.pending_charges > 0 ? ` (+${m2(o.pending_charges)} pending)` : "") },
   { key: "total_revenue", label: "Total revenue", width: 104, type: "readonly", rates: true, get: (o) => m2(o.total_revenue) },
   { key: "currency", label: "Cur.", width: 56, type: "enum", options: ["CAD", "USD"], field: "currency", rates: true, get: (o) => o.currency },
+  { key: "driver_update", label: "Driver update", width: 190, type: "readonly",
+    get: (o) => (o.driver_step ? `${DRIVER_STEP_LABEL[o.driver_step] ?? o.driver_step}${o.waiting_reason ? ` (${o.waiting_reason.replace(/_/g, " ")})` : ""} · ${fmtDateTime(o.driver_step_at).slice(11)}${o.driver_eta ? ` · ETA ${fmtDateTime(o.driver_eta).slice(11)}` : ""}` : "") },
   { key: "status", label: "Load status", width: 150, type: "enum", options: ORDER_STATUSES, field: "status", get: (o) => STATUS_LABEL[o.status] },
   { key: "documents_status", label: "Documents", width: 90, type: "readonly", get: (o) => titleCase(o.documents_status) },
   { key: "invoice_status", label: "Invoice", width: 100, type: "readonly", get: (o) => titleCase(o.invoice_status) },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getSession } from "@/lib/supabase/server";
 import { Sidebar, type NavItem } from "@/components/sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -8,11 +9,13 @@ import { signOut } from "@/app/actions/auth";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const s = await getSession();
+  if (s.profile.role_id === "driver") redirect("/driver");
   const { data: count } = await s.sb.rpc("my_unread_notifications");
 
   const nav: NavItem[] = [
     { href: "/", label: "Dashboard", icon: "dashboard", show: s.can("dashboard.view") },
     { href: "/dispatch", label: "Dispatch board", icon: "grid", show: s.can("dispatch.view") },
+    { href: "/messages", label: "Driver messages", icon: "inbox", show: s.can("dispatch.view") },
     { href: "/intake", label: "Load requests", icon: "inbox", show: s.can("dispatch.view") },
     { href: "/rail", label: "Rail tracking", icon: "train", show: s.can("dispatch.view") },
     { href: "/accounting", label: "Accounting", icon: "dollar", show: s.can("accounting.view") },

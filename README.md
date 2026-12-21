@@ -25,6 +25,11 @@ Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4 and Supabase (Pos
 - **Samsara truck tracking** – every 5 minutes (Cloudflare cron → `/api/cron/telematics`): live positions on the truck
   map (`/fleet/map`, OpenStreetMap) and the dispatch board's Truck location column, odometer and engine hours on trucks.
   Needs `SAMSARA_API_TOKEN`. Settings → Connections shows what is connected.
+- **Driver app (English / ਪੰਜਾਬੀ)** – drivers sign in at `/driver` on their phone (installable to the home screen):
+  their loads, the 14-step workflow (accept → … → empty returned, completion goes to accounting automatically), ETA and
+  GPS on arrivals, 30-minute waiting updates with reminders and dispatch alerts, phone scanning (auto-crop, enhance,
+  multi-page PDF) of BOL/POD/EIR/receipts, messages with dispatch with read receipts, and offline saving that sends
+  when signal returns. Dispatch sees updates live on the order page, the board's Driver update column and Driver messages.
 - **Drivers, fleet & equipment, terminals & locations, charge approvals, notifications, global search, audit log, company & automation settings, user invitations.**
 
 ## Setup
