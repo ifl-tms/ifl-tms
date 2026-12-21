@@ -231,8 +231,13 @@ export async function createOrder(_: FormState, fd: FormData): Promise<FormState
     if (c && !str(fd, "currency")) p.currency = c.currency;
   }
 
-  const { data, error } = await s.sb.from("orders").insert({ ...p, source: "manual" }).select("id").single();
+  const intakeId = str(fd, "intake_id");
+  const { data, error } = await s.sb.from("orders").insert({ ...p, source: intakeId ? "email_ai" : "manual" }).select("id").single();
   if (error) return { error: friendlyDbError(error.message) };
+  if (intakeId) {
+    await s.sb.from("intake_items").update({ status: "approved", created_order_id: data.id }).eq("id", intakeId).in("status", ["new", "needs_review", "failed"]);
+    revalidatePath("/intake");
+  }
   revalidatePath("/dispatch");
   redirect(`/orders/${data.id}?created=1`);
 }

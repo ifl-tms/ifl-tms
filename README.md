@@ -5,13 +5,22 @@ Intermodal container dispatch first (≈95% of the business), trailers second.
 
 Built with Next.js 16 (App Router, TypeScript), Tailwind CSS 4 and Supabase (PostgreSQL, Auth, Storage, Realtime).
 
-## What works today (Phase 1 + first part of Phase 2)
+## What works today (Phases 1–2 and core invoicing)
 
 - **Logins, roles and permissions** – 14 roles (owner, administrator, dispatch manager, dispatcher, brokerage manager, accountant, payroll, safety, fleet, yard, mechanic, driver, customer, carrier). The owner edits what every role can do. Enforced in the database with row-level security, not just the screens.
 - **Dispatch board** – 14 tabs (CN/CPKC upcoming imports, available, export, to dispatch … ready for accounting, cancelled/on hold), spreadsheet editing with keyboard navigation, sort, per-column filters, search, customer filter, bulk updates, saved views, shared default layout, add/rename/reorder/resize/hide columns and owner-defined custom columns, CSV and Excel export of exactly what's on screen, live updates when anyone changes an order.
 - **Orders** – create, edit, duplicate, cancel/hold (reason required), status workflow with full history, documents (BOL, POD, EIR…) in private storage, additional charges with evidence and approval.
 - **Business rules in the database** – no duplicate open containers, customer references or carrier confirmations; no truck/chassis/driver on two moving loads; expired licence, registration or inspection, or equipment in repair blocks dispatch; chassis size must fit the container; waiting time and waiting charges calculated from the customer's free time and hourly rate (pending approval); completing a load sends it to accounting as *Ready to invoice*; invoiced loads are locked; every change is written to an append-only audit log.
 - **Customers** – billing, mandatory dispatch + accounting emails, Net 7/15/20/30 or custom terms, credit limit and approval, exposure, credit warnings before booking, contacts, lane rates, documents.
+- **Rail tracking** – CN/CPKC events by hand or CSV import from the railway portals (no live railway connection, no
+  logging in to railway sites), auto-match to the open load by container, *Upcoming → Available* on availability,
+  holds and last free day on the load, alerts for availability, holds and LFD today/tomorrow.
+- **Load requests (AI intake)** – paste an email or upload a carrier/rate confirmation PDF; Claude proposes the order
+  fields with confidence, every value is checked against the source text, duplicates are flagged, and a person creates
+  the order from the pre-filled form. Needs `ANTHROPIC_API_KEY`; without it items queue for manual entry.
+- **Accounting** – Ready to invoice queue, draft invoices from one customer's loads (base, fuel, approved charges),
+  tax chosen per invoice (never automatic), printable invoice / PDF, mark sent, payments and reversals, void, AR aging,
+  24-hour not-invoiced escalation, reminders 2 days before due and past-due alerts.
 - **Drivers, fleet & equipment, terminals & locations, charge approvals, notifications, global search, audit log, company & automation settings, user invitations.**
 
 ## Setup

@@ -11,6 +11,7 @@ export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };
 const ICONS = {
   dashboard: Icons.IconDashboard, grid: Icons.IconGrid, building: Icons.IconBuilding, users: Icons.IconUsers,
   truck: Icons.IconTruck, pin: Icons.IconPin, shield: Icons.IconShield, settings: Icons.IconSettings, log: Icons.IconLog,
+  inbox: Icons.IconInbox, train: Icons.IconTrain, dollar: Icons.IconDollar,
 };
 
 export function Sidebar({ items }: { items: NavItem[] }) {
@@ -37,7 +38,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
       <button className="btn btn-primary fixed bottom-4 left-4 z-50 md:hidden" onClick={() => setMobileOpen((o) => !o)} aria-label="Menu">
         <Icons.IconMenu />
       </button>
-      <aside
+      <aside data-noprint
         className={`${mobileOpen ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-40 flex flex-col bg-navy-900 text-navy-100 transition-all md:sticky md:top-0 md:h-screen md:translate-x-0 ${collapsed ? "w-16" : "w-60"}`}
       >
         <div className="flex h-14 items-center justify-between px-3">

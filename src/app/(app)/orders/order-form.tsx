@@ -9,7 +9,7 @@ import { titleCase, toLocalInput } from "@/lib/format";
 
 type Action = (s: FormState, fd: FormData) => Promise<FormState>;
 
-export function OrderForm({ action, order, options, canRates, defaults }: { action: Action; order?: OrderRow; options: RefOptions; canRates: boolean; defaults?: Partial<OrderRow> }) {
+export function OrderForm({ action, order, options, canRates, defaults, intakeId }: { action: Action; order?: OrderRow; options: RefOptions; canRates: boolean; defaults?: Partial<OrderRow>; intakeId?: string }) {
   const [state, formAction, pending] = useActionState(action, null);
   const o = { ...defaults, ...order } as Partial<OrderRow>;
   const [status, setStatus] = useState<string>(o.status ?? "to_dispatch");
@@ -20,6 +20,7 @@ export function OrderForm({ action, order, options, canRates, defaults }: { acti
   return (
     <form action={formAction} className="space-y-4">
       {order && <><input type="hidden" name="id" value={order.id} /><input type="hidden" name="version" value={order.version} /></>}
+      {intakeId && <input type="hidden" name="intake_id" value={intakeId} />}
       {state?.error && <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{state.error}</div>}
       {state?.warning && (
         <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900" role="alert">

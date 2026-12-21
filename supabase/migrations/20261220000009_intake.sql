@@ -36,7 +36,7 @@ alter table public.documents add constraint documents_doc_type_check check (doc_
   'carrier_confirmation','rate_confirmation','scale_ticket','fuel_receipt','repair_invoice','mto_inspection','incident_photo',
   'equipment_photo','credit_application','insurance','licence','abstract','contract','invoice','intake','other'));
 
-create or replace function app.intake_review_stamp() returns trigger language plpgsql as $$
+create or replace function app.intake_review_stamp() returns trigger language plpgsql set search_path = public as $$
 begin
   if new.status is distinct from old.status and new.status in ('approved','rejected','duplicate') then
     new.reviewed_by := auth.uid();

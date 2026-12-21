@@ -20,7 +20,7 @@ beforeAll(async () => {
      values ('Alpha Imports Inc', 'dispatch@alpha.test', 'ap@alpha.test', 120, 85, 75, 1000) returning id`)).id;
   custB = (await q(`insert into customers (legal_name, dispatch_email, accounting_email) values ('Beta Exports Ltd', 'd@beta.test', 'a@beta.test') returning id`)).id;
   driverId = (await q(`insert into drivers (first_name, last_name, licence_expiry) values ('Harpreet','Singh', current_date + 365) returning id`)).id;
-  driver2Id = (await q(`insert into drivers (first_name, last_name, licence_expiry) values ('Old','Licence', current_date - 1) returning id`)).id;
+  driver2Id = (await q(`insert into drivers (first_name, last_name, licence_expiry) values ('Old','Licence', current_date - 3) returning id`)).id;
   truck = (await q(`insert into equipment (type, unit_number) values ('truck','T101') returning id`)).id;
   truck2 = (await q(`insert into equipment (type, unit_number, status) values ('truck','T102','in_repair') returning id`)).id;
   chassis40 = (await q(`insert into equipment (type, unit_number, chassis_size) values ('chassis','CH40-1','40') returning id`)).id;

@@ -13,6 +13,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const nav: NavItem[] = [
     { href: "/", label: "Dashboard", icon: "dashboard", show: s.can("dashboard.view") },
     { href: "/dispatch", label: "Dispatch board", icon: "grid", show: s.can("dispatch.view") },
+    { href: "/intake", label: "Load requests", icon: "inbox", show: s.can("dispatch.view") },
+    { href: "/rail", label: "Rail tracking", icon: "train", show: s.can("dispatch.view") },
+    { href: "/accounting", label: "Accounting", icon: "dollar", show: s.can("accounting.view") },
     { href: "/customers", label: "Customers", icon: "building", show: s.can("customers.view") },
     { href: "/drivers", label: "Drivers", icon: "users", show: s.can("drivers.view") },
     { href: "/fleet", label: "Fleet & equipment", icon: "truck", show: s.can("fleet.view") },
@@ -28,7 +31,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-screen">
       <Sidebar items={nav} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-navy-800 dark:bg-navy-900/95">
+        <header data-noprint className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-navy-800 dark:bg-navy-900/95">
           <form action="/search" className="relative max-w-md flex-1">
             <IconSearch className="pointer-events-none absolute top-2 left-2.5 h-4 w-4 text-slate-400" />
             <input name="q" className="input pl-8" placeholder="Search orders, containers, customers, drivers, units…" aria-label="Global search" />
