@@ -43,7 +43,7 @@ describe("roles and permissions", () => {
   it("gives the owner every permission and a pending user none", async () => {
     const all = await asUser(db, owner, async () => (await db.query("select count(*)::int n from my_permissions()")).rows[0].n);
     const none = await asUser(db, pending, async () => (await db.query("select count(*)::int n from my_permissions()")).rows[0].n);
-    expect(all).toBe(31);
+    expect(all).toBe(32);
     expect(none).toBe(0);
   });
 

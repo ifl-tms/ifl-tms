@@ -5,6 +5,9 @@ import { Notice } from "@/components/ui";
 import { fmtDate, fmtDateTime, money, titleCase } from "@/lib/format";
 import { INVOICE_TONE } from "@/lib/invoices";
 import { DraftControls, PrintButton, RemoveLine, SentControls } from "./controls";
+import { EmailInvoice, ReminderControls } from "./email-invoice";
+import { loadInvoice } from "@/lib/invoice-data";
+import { emailConfigured } from "@/lib/email";
 
 export const metadata = { title: "Invoice" };
 
@@ -18,6 +21,14 @@ export default async function InvoicePage({ params }: PageProps<"/accounting/inv
     s.sb.from("companies").select("legal_name,address_line1,city,province,postal_code,phone,email,gst_hst_number").eq("id", 1).single(),
   ]);
   if (!inv) notFound();
+  const orderIds = [...new Set((lines ?? []).map((l) => l.order_id).filter(Boolean))] as string[];
+  const [full, { data: docs }, { data: emails }] = await Promise.all([
+    loadInvoice(s.sb, id),
+    orderIds.length ? s.sb.from("documents").select("id,doc_type,file_name,order_id").in("order_id", orderIds).order("created_at") : Promise.resolve({ data: [] }),
+    s.sb.from("email_logs").select("id,kind,to_addresses,subject,status,error,attachments,created_at").eq("invoice_id", id).order("created_at", { ascending: false }).limit(30),
+  ]);
+  const orderNo = new Map((lines ?? []).map((l) => [l.order_id, (l.orders as unknown as { order_number: string } | null)?.order_number ?? ""]));
+  const docList = (docs ?? []).map((d) => ({ id: d.id, doc_type: d.doc_type, file_name: d.file_name, order_number: orderNo.get(d.order_id) ?? "" }));
   const c = inv.customers as Record<string, string | boolean | null>;
   const canEdit = s.can("accounting.edit");
   const cur = inv.currency;
@@ -31,7 +42,8 @@ export default async function InvoicePage({ params }: PageProps<"/accounting/inv
         <span className="ml-auto"><PrintButton /></span>
       </div>
       {inv.status === "void" && <Notice tone="warn">Void: {inv.void_reason}</Notice>}
-      {inv.status === "draft" && <div className="no-print"><Notice tone="info">Draft. Check the lines and tax, print or save it as PDF and email it to {String(c.accounting_email)}, then mark it sent. IFL-TMS doesn&apos;t email invoices itself yet.</Notice></div>}
+      {inv.status === "draft" && <div className="no-print"><Notice tone="info">Draft. Check the lines and tax, then send it with Email invoice below. Amounts lock once it is sent.</Notice></div>}
+      {inv.disputed && <div className="no-print"><Notice tone="warn">Disputed: {inv.reminders_paused_reason}. Reminders are stopped.</Notice></div>}
 
       <article className="card p-6 sm:p-8">
         <header className="flex flex-wrap justify-between gap-6">
@@ -87,6 +99,21 @@ export default async function InvoicePage({ params }: PageProps<"/accounting/inv
         </section>
       ) : null}
 
+      {canEdit && full && ["draft", "sent", "partially_paid"].includes(inv.status) && (
+        <div className="no-print mt-4 grid gap-4 lg:grid-cols-2">
+          <EmailInvoice inv={full} docs={docList} connected={emailConfigured()} resend={inv.status !== "draft"} />
+          {inv.status !== "draft" && <ReminderControls id={inv.id} paused={inv.reminders_paused} disputed={inv.disputed} reason={inv.reminders_paused_reason} count={inv.reminder_count} last={inv.last_reminder_at ? fmtDateTime(inv.last_reminder_at) : null} />}
+        </div>
+      )}
+      {!!emails?.length && (
+        <section className="card no-print mt-4 overflow-x-auto">
+          <h2 className="px-3 pt-3 font-semibold">Email history</h2>
+          <table className="tbl"><thead><tr><th>When</th><th>Type</th><th>To</th><th>Attachments</th><th>Result</th></tr></thead>
+            <tbody>{emails.map((e) => <tr key={e.id}><td>{fmtDateTime(e.created_at)}</td><td>{titleCase(e.kind)}</td><td className="text-xs">{e.to_addresses.join(", ")}</td><td className="text-xs">{e.attachments.join(", ")}</td>
+              <td className={e.status === "sent" ? "text-emerald-700" : "text-red-700"}>{e.status === "sent" ? "Sent" : `Failed: ${e.error}`}</td></tr>)}</tbody>
+          </table>
+        </section>
+      )}
       {canEdit && inv.status === "draft" && <DraftControls inv={{ id: inv.id, tax_rate: Number(inv.tax_rate), tax_label: inv.tax_label, issue_date: inv.issue_date, terms_days: inv.terms_days, notes: inv.notes, email: String(c.accounting_email) }} />}
       {canEdit && ["sent", "partially_paid", "paid"].includes(inv.status) && <SentControls id={inv.id} balance={Number(inv.balance)} paid={Number(inv.amount_paid)} status={inv.status} currency={cur} />}
     </div>

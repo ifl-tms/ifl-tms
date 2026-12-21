@@ -8,10 +8,15 @@ type Ctx = { waitUntil(p: Promise<unknown>): void };
 export default {
   fetch: handler.fetch,
   // Runs on the schedule in wrangler.jsonc. Calls the app's own cron route so the sync uses the same code and secrets.
-  async scheduled(_event: unknown, env: Env, ctx: Ctx) {
+  async scheduled(event: { scheduledTime: number }, env: Env, ctx: Ctx) {
     const key = env.CRON_SECRET ?? env.SUPABASE_SERVICE_ROLE_KEY;
-    if (!key || !env.SAMSARA_API_TOKEN) return; // Nothing to sync until Samsara is connected.
-    const req = new Request("https://ifl-tms.internal/api/cron/telematics", { method: "POST", headers: { authorization: `Bearer ${key}` } });
-    ctx.waitUntil(handler.fetch(req, env, ctx));
+    if (!key) return;
+    const call = (path: string) => ctx.waitUntil(handler.fetch(new Request(`https://ifl-tms.internal${path}`, { method: "POST", headers: { authorization: `Bearer ${key}` } }), env, ctx));
+    if (env.SAMSARA_API_TOKEN) call("/api/cron/telematics");            // every 5 minutes
+    const minute = new Date(event.scheduledTime).getUTCMinutes();
+    if (minute < 5) {                                                   // once an hour
+      call("/api/cron/fx");
+      if (env.RESEND_API_KEY) call("/api/cron/reminders");
+    }
   },
 };

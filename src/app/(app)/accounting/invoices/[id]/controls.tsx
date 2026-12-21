@@ -45,7 +45,7 @@ export function DraftControls({ inv }: { inv: Draft }) {
       <form action={mAct} className="card space-y-3 p-4">
         <h2 className="font-semibold">Mark as sent</h2>
         <input type="hidden" name="id" value={inv.id} />
-        <p className="muted text-sm">After you email the PDF, record who it went to. Amounts lock once sent.</p>
+        <p className="muted text-sm">Only if you sent the PDF yourself (outside IFL-TMS): record who it went to. Amounts lock once sent.</p>
         <label className="block"><span className="label">Sent to</span><input name="sent_to" className="input" defaultValue={inv.email} required /></label>
         <button className="btn btn-primary" disabled={mPend}>Mark sent</button><Msg s={m} />
       </form>
